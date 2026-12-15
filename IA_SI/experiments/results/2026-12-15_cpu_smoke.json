@@ -21,8 +21,16 @@
       "median_ms": 129.8679550001225,
       "p95_ms": 134.7183185500171,
       "boxes_last": 0
+    },
+    {
+      "environment": "Colab",
+      "device": "cuda:0",
+      "torch": "2.14.1+cu130",
+      "median_ms": 9.779446500033373,
+      "p95_ms": 14.466968050032843,
+      "boxes_last": 0
     }
   ],
-  "gpu": "pending",
-  "limitations": "Not wildfire accuracy or live FPS; different hardware and software, small sample; raw iteration times and weight hash unavailable."
+  "gpu": "completed",
+  "limitations": "Synthetic black 640x640 image; 3 warmup and 10 timing iterations per environment. Not wildfire classification accuracy, video pipeline or operational FPS. Different hardware/software and small sample; raw individual timings and model hash unavailable."
 }
