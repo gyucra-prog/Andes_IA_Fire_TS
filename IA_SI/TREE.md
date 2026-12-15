@@ -19,9 +19,14 @@ IA_SI/configs/baseline.yaml
 IA_SI/context/DECISIONS.md
 IA_SI/context/PROJECT.md
 IA_SI/context/REFERENCES.md
+IA_SI/data/DATASET_PROTOCOL.md
 IA_SI/data/README.md
+IA_SI/data/manifest_template.csv
 IA_SI/docs/ARCHITECTURE.md
+IA_SI/docs/SETUP.md
 IA_SI/experiments/PROTOCOL.md
+IA_SI/notebooks/01_environment.ipynb
+IA_SI/scripts/check_environment.py
 IA_SI/src/alerts/README.md
 IA_SI/src/detection/README.md
 IA_SI/src/environment/README.md

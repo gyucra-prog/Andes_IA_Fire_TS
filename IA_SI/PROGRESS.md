@@ -15,3 +15,5 @@ Actualización: 2026-12-15
 No hay modelos entrenados, pruebas ejecutadas ni métricas propias. Próximo hito: protocolo de dataset e inventario de recursos.
 ## Registro de trabajo
 2026-12-15: inicialización documental. Bloqueos: hardware, fuentes de datos, licencias y criterios cuantitativos de aceptación sin definir.
+
+2026-12-15: usuario define Windows y Google Colab. Etapa 1 iniciada: guía, script de inventario, notebook y plantilla/protocolo de dataset creados. Pendiente ejecutar en ambos entornos y obtener fuentes autorizadas; sin pruebas ejecutadas.
