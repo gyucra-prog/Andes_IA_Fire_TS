@@ -1,0 +1,16 @@
+name: AF-YOLO-S01
+dataset: datasets/processed/DS01_v2/smoke/data.yaml
+classes: ["smoke"]
+weights: yolo11n.pt
+train:
+  epochs: 100
+  imgsz: 640
+  batch: 16
+  patience: 20
+  seed: 42
+  deterministic: true
+  optimizer: auto
+  save_period: 5
+  workers: 2
+  plots: false
+  cache: false
