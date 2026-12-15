@@ -17,3 +17,5 @@ No hay modelos entrenados, pruebas ejecutadas ni métricas propias. Próximo hit
 2026-12-15: inicialización documental. Bloqueos: hardware, fuentes de datos, licencias y criterios cuantitativos de aceptación sin definir.
 
 2026-12-15: usuario define Windows y Google Colab. Etapa 1 iniciada: guía, script de inventario, notebook y plantilla/protocolo de dataset creados. Pendiente ejecutar en ambos entornos y obtener fuentes autorizadas; sin pruebas ejecutadas.
+
+2026-12-15: diagnóstico Windows aportado por usuario: Python 3.11.9 AMD64, Windows build 26300, AMD 8 CPU lógicas, 375.39 GiB libres; paquetes ML ausentes, nvidia-smi no localizado. RAM y GPU pendientes. Colab reporta returncode=0 del script, sin JSON de inventario visible. Instalación y validación pendientes.
