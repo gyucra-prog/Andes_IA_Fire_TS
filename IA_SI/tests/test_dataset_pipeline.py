@@ -14,3 +14,14 @@ def test_selection_and_grouping():
     assert rows[1]["status"]=="excluded"
     partition(rows,edges,42,dict(train=.7,val=.15,test=.15),4)
     assert rows[0]["split"]==rows[2]["split"]
+
+def test_class_summary():
+    from prepare_datasets import class_summary
+    result=class_summary([{"labels":[]},{"labels":["0 .5 .5 .2 .2","1 .5 .5 .2 .2"]}])
+    assert result=={"images":2,"negative":1,"both":1,"boxes_0":1,"boxes_1":1}
+
+def test_source_summary():
+    from prepare_datasets import source_summary
+    result=source_summary([{"source":"A","status":"excluded","reason":"invalid box"},{"source":"A","status":"retained","labels":[]}])
+    assert result["A"]["total"]==2
+    assert result["A"]["reasons"]["invalid box"]==1

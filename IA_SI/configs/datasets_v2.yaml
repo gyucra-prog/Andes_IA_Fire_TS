@@ -1,0 +1,39 @@
+version: DS01_v2
+seed: 42
+resume: true
+removal_threshold: 2
+grouping_threshold: 4
+audit_threshold: 8
+ratios: {train: 0.70, val: 0.15, test: 0.15}
+sources:
+  DFire:
+    enabled: true
+    dataset: sayedgamal99/smoke-fire-detection-yolo
+    subdir: data
+    class_map: {0: 0, 1: 1}
+    coverage_verified: true
+    url: https://github.com/gaia-solutions-on-demand/DFireDataset
+    license: pending_review
+  FASDD_CV:
+    enabled: false
+    path: datasets/raw/FASDD_CV
+    url: https://doi.org/10.57760/sciencedb.j00104.00103
+    license: pending_review
+    coverage_verified: false
+  FASDD_UAV:
+    enabled: false
+    path: datasets/raw/FASDD_UAV
+    url: https://doi.org/10.57760/sciencedb.j00104.00103
+    license: pending_review
+    coverage_verified: false
+  PyroSDIS:
+    enabled: false
+    path: datasets/raw/PyroSDIS
+    license: pending_review
+    coverage_verified: false
+  WildfireSmoke:
+    enabled: false
+    path: datasets/raw/WildfireSmoke
+    url: https://public.roboflow.com/object-detection/wildfire-smoke/1
+    license: pending_review
+    coverage_verified: false

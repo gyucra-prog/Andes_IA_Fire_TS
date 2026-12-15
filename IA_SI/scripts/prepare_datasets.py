@@ -99,7 +99,26 @@ def partition(rows, edges, seed, ratios, radius):
         for r in members: r.update(split=s,group=f"{g:016x}")
     return dict(counts)
 
-def run(root, cfg):
+def class_summary(rows):
+    counts=Counter()
+    for r in rows:
+        labels=r.get("labels",[])
+        classes={int(x.split()[0]) for x in labels}
+        counts["images"]+=1
+        counts["negative" if not classes else "both" if classes=={0,1} else "smoke" if classes=={0} else "fire"]+=1
+        for x in labels: counts["boxes_"+x.split()[0]]+=1
+    return dict(counts)
+
+def source_summary(rows):
+    result={}
+    for name in sorted({r["source"] for r in rows}):
+        subset=[r for r in rows if r["source"]==name]
+        result[name]={"total":len(subset),"status":dict(Counter(r["status"] for r in subset)),
+                      "reasons":dict(Counter(r.get("reason","selected") for r in subset)),
+                      "retained_classes":class_summary([r for r in subset if r["status"]=="retained"])}
+    return result
+
+def run(root, cfg, inventory_only=False):
     manifests=root/"datasets/manifests"; manifests.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(manifests/"pipeline_cache.sqlite")
     db.execute("CREATE TABLE IF NOT EXISTS audit (key TEXT PRIMARY KEY, payload TEXT)")
@@ -112,9 +131,14 @@ def run(root, cfg):
         sha=digest(p)
         db.execute("INSERT OR REPLACE INTO file_cache VALUES (?,?)",(key,sha))
         return sha
-    rows=[]; rejected=[]
+    rows=[]; rejected=[]; sources={}
+    if not inventory_only and (root/"datasets/processed"/cfg["version"]/"_SUCCESS").exists():
+        raise ValueError("Completed version is immutable; choose a new version")
     for name, source in cfg["sources"].items():
         if not source.get("enabled"): continue
+        if not source.get("class_map") or not source.get("coverage_verified"):
+            raise ValueError(f"{name}: verify class mapping and annotation coverage before enabling")
+        sources[name]={k:source.get(k) for k in ("url","license","coverage_verified","dataset","class_map")}
         if source.get("path"):
             base=Path(source["path"]).expanduser()
             if not base.is_absolute(): base=root/base
@@ -150,6 +174,10 @@ def run(root, cfg):
             if i%100==0: db.commit()
         db.commit()
     db.close()
+    if inventory_only:
+        report={"sources":sources,"valid":len(rows),"rejected":len(rejected),"reasons":dict(Counter(r["reason"] for r in rejected)),"classes":class_summary(rows)}
+        (manifests/(cfg["version"]+"_inventory.json")).write_text(json.dumps(report,indent=2))
+        print(json.dumps(report,indent=2)); return
     print("Searching perceptual neighbors...", flush=True)
     edges=list(pairs([int(r["phash"],16) for r in rows],cfg["audit_threshold"]))
     kept=select(rows,edges,cfg["removal_threshold"])
@@ -180,6 +208,9 @@ def run(root, cfg):
     residual=Counter(d for a,b,d in edges if a in split_by_hash and b in split_by_hash and split_by_hash[a]!=split_by_hash[b])
     assert not any(d<=cfg["grouping_threshold"] for d in residual)
     report=dict(original=len(rows)+len(rejected),retained=len(kept),rejected=len(rejected),redundant=len(rows)-len(kept),splits=counts,residual_cross_split=dict(residual),unknown_event=sum(not r["event"] for r in kept))
+    report.update(sources=sources,by_source=source_summary(rows+rejected),rejection_reasons=dict(Counter(r["reason"] for r in rejected)),classes_by_split={s:class_summary([r for r in kept if r["split"]==s]) for s in ("train","val","test")})
+    by_id={r["id"]:r for r in kept}
+    report["redundancy_class_conflicts"]=sum({x.split()[0] for x in r["labels"]}!={x.split()[0] for x in by_id[r["representative"]]["labels"]} for r in rows if r.get("representative"))
     (manifests/(cfg["version"]+"_decisions.json")).write_text(json.dumps(rows+rejected,indent=2))
     (manifests/(cfg["version"]+"_report.json")).write_text(json.dumps(report,indent=2))
     marker.write_text(json.dumps(report))
@@ -190,7 +221,8 @@ if __name__=="__main__":
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--config",type=Path,required=True)
     p.add_argument("--resume",action="store_true")
+    p.add_argument("--inventory-only",action="store_true")
     a=p.parse_args()
     cfg=yaml.safe_load(a.config.read_text())
     if a.resume: cfg["resume"]=True
-    run(a.root,cfg)
+    run(a.root,cfg,a.inventory_only)
