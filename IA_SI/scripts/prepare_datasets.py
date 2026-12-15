@@ -47,13 +47,17 @@ def inspect(img, label, mapping):
         lines.append(f"{c} {x} {y} {bw} {bh}")
     return dict(phash=ph, resolution=w*h, labels=lines)
 
+def coverage_labels(row, target):
+    if not set(target) <= set(row.get("coverage",[0,1])): return None
+    return [x for x in row["labels"] if int(x.split()[0]) in target]
+
 def select(rows, edges, threshold):
     near=defaultdict(set)
     for a,b,d in edges:
         if d<=threshold:
             near[a].add(b); near[b].add(a)
     kept=[]; seen={}; exact={}
-    for r in sorted(rows,key=lambda r:(-r["resolution"],r["id"])):
+    for r in sorted(rows,key=lambda r:(-len(r.get("coverage",[0,1])),-r["resolution"],r["id"])):
         h=int(r["phash"],16)
         matches=sorted(near[h] & seen.keys())
         rep=exact.get(r["sha"]) or seen.get(h) or (seen[matches[0]] if matches else None)
@@ -105,7 +109,7 @@ def class_summary(rows):
         labels=r.get("labels",[])
         classes={int(x.split()[0]) for x in labels}
         counts["images"]+=1
-        counts["negative" if not classes else "both" if classes=={0,1} else "smoke" if classes=={0} else "fire"]+=1
+        counts[("empty_partial" if set(r.get("coverage",[0,1]))!={0,1} else "negative") if not classes else "both" if classes=={0,1} else "smoke" if classes=={0} else "fire"]+=1
         for x in labels: counts["boxes_"+x.split()[0]]+=1
     return dict(counts)
 
@@ -149,6 +153,9 @@ def run(root, cfg, inventory_only=False):
             base=Path(kagglehub.dataset_download(source["dataset"]))
         base=base/source.get("subdir","")
         mapping={int(k):int(v) for k,v in source["class_map"].items()}
+        coverage=source.get("coverage",[0,1])
+        if not coverage or not set(mapping.values()) <= set(coverage) or not set(coverage) <= {0,1}: raise ValueError("Invalid coverage")
+        sources[name]["coverage"]=coverage
         if not set(mapping.values()) <= {0,1}: raise ValueError("class map")
         event_map={}
         if source.get("events_csv"):
@@ -158,7 +165,7 @@ def run(root, cfg, inventory_only=False):
         if not images: raise ValueError(f"No images: {base}")
         for i,img in enumerate(tqdm(images, desc=f"Audit {name}", unit="img")):
             rel=img.relative_to(base).as_posix()
-            r=dict(id=name+"/"+rel,source=name,relative_path=rel,image=str(img),event=event_map.get(rel,""))
+            r=dict(id=name+"/"+rel,source=name,relative_path=rel,image=str(img),event=event_map.get(rel,""),coverage=coverage)
             label=img.parent.parent/"labels"/(img.stem+".txt")
             try:
                 sha=cached_digest(img); lh=cached_digest(label)
@@ -190,8 +197,11 @@ def run(root, cfg, inventory_only=False):
     for s in ("train","val","test"):
         for kind in ("images","labels"):
             (out/s/kind).mkdir(parents=True,exist_ok=True)
+    joint=[r for r in kept if coverage_labels(r,[0,1]) is not None]
+    smoke=[r for r in kept if coverage_labels(r,[0]) is not None]
+    if not all(any(r["split"]==s for r in joint) for s in ("train","val","test")): raise ValueError("Empty joint split")
     expected=set()
-    for r in tqdm(kept, desc="Export", unit="img"):
+    for r in tqdm(joint, desc="Export joint", unit="img"):
         stem=hashlib.sha256(r["id"].encode()).hexdigest()
         img=Path(r["image"])
         dest=out/r["split"]/"images"/(stem+img.suffix.lower())
@@ -204,11 +214,30 @@ def run(root, cfg, inventory_only=False):
             for p in (out/s/kind).iterdir():
                 if p.is_file() and p not in expected: p.unlink()
     (out/"data.yaml").write_text(yaml.safe_dump(dict(path=str(out.resolve()),train="train/images",val="val/images",test="test/images",names={0:"smoke",1:"fire"})))
+    if cfg.get("export_smoke"):
+        smoke_out=out/"smoke"
+        smoke_expected=set()
+        for split in ("train","val","test"):
+            for kind in ("images","labels"): (smoke_out/split/kind).mkdir(parents=True,exist_ok=True)
+        for r in tqdm(smoke,desc="Export smoke",unit="img"):
+            stem=hashlib.sha256(r["id"].encode()).hexdigest()
+            img=Path(r["image"])
+            dest=smoke_out/r["split"]/"images"/(stem+img.suffix.lower())
+            lab=smoke_out/r["split"]/"labels"/(stem+".txt")
+            if not dest.exists() or digest(dest)!=r["sha"]: shutil.copyfile(img,dest)
+            labels=coverage_labels(r,[0])
+            lab.write_text("\n".join(labels)+("\n" if labels else ""))
+            smoke_expected.update((dest,lab))
+        for split in ("train","val","test"):
+            for kind in ("images","labels"):
+                for p in (smoke_out/split/kind).iterdir():
+                    if p.is_file() and p not in smoke_expected: p.unlink()
+        (smoke_out/"data.yaml").write_text(yaml.safe_dump(dict(path=str(smoke_out.resolve()),train="train/images",val="val/images",test="test/images",names={0:"smoke"})))
     split_by_hash={int(r["phash"],16):r["split"] for r in kept}
     residual=Counter(d for a,b,d in edges if a in split_by_hash and b in split_by_hash and split_by_hash[a]!=split_by_hash[b])
     assert not any(d<=cfg["grouping_threshold"] for d in residual)
     report=dict(original=len(rows)+len(rejected),retained=len(kept),rejected=len(rejected),redundant=len(rows)-len(kept),splits=counts,residual_cross_split=dict(residual),unknown_event=sum(not r["event"] for r in kept))
-    report.update(sources=sources,by_source=source_summary(rows+rejected),rejection_reasons=dict(Counter(r["reason"] for r in rejected)),classes_by_split={s:class_summary([r for r in kept if r["split"]==s]) for s in ("train","val","test")})
+    report.update(joint_splits=dict(Counter(r["split"] for r in joint)),smoke_splits=dict(Counter(r["split"] for r in smoke)),sources=sources,by_source=source_summary(rows+rejected),rejection_reasons=dict(Counter(r["reason"] for r in rejected)),classes_by_split={s:class_summary([r for r in kept if r["split"]==s]) for s in ("train","val","test")})
     by_id={r["id"]:r for r in kept}
     report["redundancy_class_conflicts"]=sum({x.split()[0] for x in r["labels"]}!={x.split()[0] for x in by_id[r["representative"]]["labels"]} for r in rows if r.get("representative"))
     (manifests/(cfg["version"]+"_decisions.json")).write_text(json.dumps(rows+rejected,indent=2))

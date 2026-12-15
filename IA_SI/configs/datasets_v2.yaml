@@ -1,5 +1,6 @@
 version: DS01_v2
 seed: 42
+export_smoke: true
 resume: true
 removal_threshold: 2
 grouping_threshold: 4
@@ -21,16 +22,20 @@ sources:
     license: pending_review
     coverage_verified: false
   FASDD_UAV:
-    enabled: false
-    path: datasets/raw/FASDD_UAV
+    enabled: true
+    path: datasets/normalized/FASDD_UAV
+    class_map: {0: 1, 1: 0}
+    coverage: [0, 1]
     url: https://doi.org/10.57760/sciencedb.j00104.00103
     license: pending_review
-    coverage_verified: false
+    coverage_verified: true
   PyroSDIS:
-    enabled: false
-    path: datasets/raw/PyroSDIS
+    enabled: true
+    path: datasets/normalized/PyroSDIS
+    class_map: {0: 0}
+    coverage: [0]
     license: pending_review
-    coverage_verified: false
+    coverage_verified: true
   WildfireSmoke:
     enabled: false
     path: datasets/raw/WildfireSmoke
