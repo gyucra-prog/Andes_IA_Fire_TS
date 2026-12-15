@@ -1,0 +1,2 @@
+# Instrucciones para agentes
+Leer IA_SI/AGENTS.md antes de trabajar en el proyecto. Todo desarrollo de detección forestal reside en IA_SI. No publicar secretos, datos privados ni resultados no verificados.

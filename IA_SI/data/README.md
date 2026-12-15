@@ -1,0 +1,2 @@
+# Dataset
+Guardar manifiestos y anotaciones permitidas; videos y pesos fuera de Git. Registrar fuente, licencia, evento, cámara, sesión, timestamps, clase, cajas y primera evidencia visual. Separar train/val/test por grupos independientes. Negativos difíciles: niebla, nubes, polvo, reflejos, contraluz y humo no forestal. Pendiente adquisición y auditoría.

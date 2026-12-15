@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.env
+.env.*
+*.pt
+*.onnx
+*.mp4
+*.avi
+*.mov
+data/raw/
+data/processed/
+runs/

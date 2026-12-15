@@ -1,0 +1,14 @@
+# Propuesta; no configuración validada
+classes: [smoke, fire]
+detector:
+  model: null
+temporal:
+  causal: true
+  candidate_windows_seconds: [2, 5, 10]
+  sampling_hz: null
+alerts:
+  threshold: null
+environment:
+  enabled: false
+ros2:
+  enabled: false
