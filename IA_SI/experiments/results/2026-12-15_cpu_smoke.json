@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-15",
+  "source": "user-reported script output",
+  "model": "yolo11n.pt",
+  "image": "synthetic black 640x640",
+  "warmup": 3,
+  "iterations": 10,
+  "results": [
+    {
+      "environment": "Windows",
+      "device": "cpu",
+      "torch": "2.15.0+cpu",
+      "median_ms": 64.11039999875356,
+      "p95_ms": 162.28752000060908,
+      "boxes_last": 0
+    },
+    {
+      "environment": "Colab",
+      "device": "cpu",
+      "torch": "2.14.1+cu130",
+      "median_ms": 129.8679550001225,
+      "p95_ms": 134.7183185500171,
+      "boxes_last": 0
+    }
+  ],
+  "gpu": "pending",
+  "limitations": "Not wildfire accuracy or live FPS; different hardware and software, small sample; raw iteration times and weight hash unavailable."
+}

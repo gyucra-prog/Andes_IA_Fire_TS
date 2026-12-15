@@ -26,6 +26,7 @@ IA_SI/data/manifest_template.csv
 IA_SI/docs/ARCHITECTURE.md
 IA_SI/docs/SETUP.md
 IA_SI/experiments/PROTOCOL.md
+IA_SI/experiments/results/2026-12-15_cpu_smoke.json
 IA_SI/notebooks/01_environment.ipynb
 IA_SI/scripts/check_environment.py
 IA_SI/scripts/smoke_test.py
