@@ -4,3 +4,5 @@
 2026-12-15 — Windows y Google Colab confirmados por usuario. Python 3.11 local y Google Drive propuestos; versiones finales pendientes de inventario. No fijar CUDA ni dependencias antes de comprobar compatibilidad.
 
 2026-12-15 — Propuesta provisional: PyTorch CPU en Windows, entrenamiento GPU en Colab sujeto a inventario. No fijar versiones hasta comprobar instalación y compatibilidad. Ausencia de nvidia-smi no confirma ausencia de GPU.
+
+2026-12-15 — CPU Windows y CUDA Colab confirmados por diagnóstico aportado. Mantener registros de dependencias separados; YOLO11n candidato únicamente para prueba de infraestructura, no selección definitiva.

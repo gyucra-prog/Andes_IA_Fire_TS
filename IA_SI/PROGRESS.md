@@ -19,3 +19,5 @@ No hay modelos entrenados, pruebas ejecutadas ni métricas propias. Próximo hit
 2026-12-15: usuario define Windows y Google Colab. Etapa 1 iniciada: guía, script de inventario, notebook y plantilla/protocolo de dataset creados. Pendiente ejecutar en ambos entornos y obtener fuentes autorizadas; sin pruebas ejecutadas.
 
 2026-12-15: diagnóstico Windows aportado por usuario: Python 3.11.9 AMD64, Windows build 26300, AMD 8 CPU lógicas, 375.39 GiB libres; paquetes ML ausentes, nvidia-smi no localizado. RAM y GPU pendientes. Colab reporta returncode=0 del script, sin JSON de inventario visible. Instalación y validación pendientes.
+
+2026-12-15: inventario Windows y Colab recibido; paquetes principales Windows instalados, CUDA T4 disponible en Colab. Añadido HARDWARE.md y prueba sintética de inferencia. Pendiente pip check, inventario completo Colab, ejecución de prueba y congelación de dependencias. Sin resultados de inferencia todavía.

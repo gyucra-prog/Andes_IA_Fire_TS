@@ -17,6 +17,7 @@ IA_SI/README.md
 IA_SI/TREE.md
 IA_SI/configs/baseline.yaml
 IA_SI/context/DECISIONS.md
+IA_SI/context/HARDWARE.md
 IA_SI/context/PROJECT.md
 IA_SI/context/REFERENCES.md
 IA_SI/data/DATASET_PROTOCOL.md
@@ -27,6 +28,7 @@ IA_SI/docs/SETUP.md
 IA_SI/experiments/PROTOCOL.md
 IA_SI/notebooks/01_environment.ipynb
 IA_SI/scripts/check_environment.py
+IA_SI/scripts/smoke_test.py
 IA_SI/src/alerts/README.md
 IA_SI/src/detection/README.md
 IA_SI/src/environment/README.md
