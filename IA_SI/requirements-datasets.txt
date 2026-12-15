@@ -3,3 +3,4 @@ ImageHash
 PyYAML
 kagglehub
 pytest
+tqdm

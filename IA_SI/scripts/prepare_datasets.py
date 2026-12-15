@@ -4,6 +4,7 @@ from collections import defaultdict, Counter
 from PIL import Image
 import imagehash
 import yaml
+from tqdm.auto import tqdm
 
 def digest(p):
     with p.open("rb") as f:
@@ -102,6 +103,15 @@ def run(root, cfg):
     manifests=root/"datasets/manifests"; manifests.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(manifests/"pipeline_cache.sqlite")
     db.execute("CREATE TABLE IF NOT EXISTS audit (key TEXT PRIMARY KEY, payload TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS file_cache (key TEXT PRIMARY KEY, sha TEXT)")
+    def cached_digest(p):
+        st=p.stat()
+        key=json.dumps([str(p.resolve()),st.st_size,st.st_mtime_ns])
+        hit=db.execute("SELECT sha FROM file_cache WHERE key=?",(key,)).fetchone() if cfg["resume"] else None
+        if hit: return hit[0]
+        sha=digest(p)
+        db.execute("INSERT OR REPLACE INTO file_cache VALUES (?,?)",(key,sha))
+        return sha
     rows=[]; rejected=[]
     for name, source in cfg["sources"].items():
         if not source.get("enabled"): continue
@@ -122,12 +132,12 @@ def run(root, cfg):
                 event_map={r["relative_path"]:r["event_id"] for r in csv.DictReader(f)}
         images=sorted(p for p in base.rglob("*") if p.is_file() and p.parent.name=="images" and p.suffix.lower() in {".jpg",".jpeg",".png",".bmp",".webp"})
         if not images: raise ValueError(f"No images: {base}")
-        for i,img in enumerate(images):
+        for i,img in enumerate(tqdm(images, desc=f"Audit {name}", unit="img")):
             rel=img.relative_to(base).as_posix()
             r=dict(id=name+"/"+rel,source=name,relative_path=rel,image=str(img),event=event_map.get(rel,""))
             label=img.parent.parent/"labels"/(img.stem+".txt")
             try:
-                sha=digest(img); lh=digest(label)
+                sha=cached_digest(img); lh=cached_digest(label)
                 key=json.dumps(["audit-v1",sha,lh,mapping],sort_keys=True)
                 hit=db.execute("SELECT payload FROM audit WHERE key=?",(key,)).fetchone()
                 if hit and cfg["resume"]: info=json.loads(hit[0])
@@ -140,6 +150,7 @@ def run(root, cfg):
             if i%100==0: db.commit()
         db.commit()
     db.close()
+    print("Searching perceptual neighbors...", flush=True)
     edges=list(pairs([int(r["phash"],16) for r in rows],cfg["audit_threshold"]))
     kept=select(rows,edges,cfg["removal_threshold"])
     counts=partition(rows,edges,cfg["seed"],cfg["ratios"],cfg["grouping_threshold"])
@@ -152,7 +163,7 @@ def run(root, cfg):
         for kind in ("images","labels"):
             (out/s/kind).mkdir(parents=True,exist_ok=True)
     expected=set()
-    for r in kept:
+    for r in tqdm(kept, desc="Export", unit="img"):
         stem=hashlib.sha256(r["id"].encode()).hexdigest()
         img=Path(r["image"])
         dest=out/r["split"]/"images"/(stem+img.suffix.lower())
