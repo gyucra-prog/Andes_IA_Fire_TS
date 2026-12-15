@@ -1,0 +1,17 @@
+version: DS01_v1
+seed: 42
+resume: true
+removal_threshold: 2
+grouping_threshold: 4
+audit_threshold: 8
+ratios: {train: 0.70, val: 0.15, test: 0.15}
+sources:
+  DFire:
+    enabled: true
+    dataset: sayedgamal99/smoke-fire-detection-yolo
+    subdir: data
+    class_map: {0: 0, 1: 1}
+  FASDD:
+    enabled: false
+  FIgLib:
+    enabled: false

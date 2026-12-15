@@ -1,0 +1,5 @@
+Pillow
+ImageHash
+PyYAML
+kagglehub
+pytest
