@@ -5,7 +5,7 @@ import yaml
 
 def resolve_dataset(root, cfg):
     path=root/cfg["dataset"]
-    if not (root/"datasets/processed/DS01_v2/_SUCCESS").is_file():
+    if not (path.parent/"_VIEW_SUCCESS").is_file() and not (root/"datasets/processed/DS01_v2/_SUCCESS").is_file():
         raise ValueError("DS01_v2 is not marked complete")
     data=yaml.safe_load(path.read_text())
     names=data["names"]

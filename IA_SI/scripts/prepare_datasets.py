@@ -122,8 +122,67 @@ def source_summary(rows):
                       "retained_classes":class_summary([r for r in subset if r["status"]=="retained"])}
     return result
 
+
+def atomic_text(path, text):
+    tmp=path.with_name(path.name+".part")
+    with tmp.open("w") as f:
+        f.write(text); f.flush()
+        import os
+        os.fsync(f.fileno())
+    tmp.replace(path)
+
+def export_view(out, rows, target, report):
+    expected=set()
+    for split in ("train","val","test"):
+        for kind in ("images","labels"): (out/split/kind).mkdir(parents=True,exist_ok=True)
+    marker=out/"_VIEW_SUCCESS"
+    marker.unlink(missing_ok=True)
+    for r in tqdm(rows,desc="Export "+out.name,unit="img"):
+        stem=hashlib.sha256(r["id"].encode()).hexdigest()
+        img=Path(r["image"])
+        dest=out/r["split"]/"images"/(stem+img.suffix.lower())
+        lab=out/r["split"]/"labels"/(stem+".txt")
+        if not dest.exists() or digest(dest)!=r["sha"]:
+            tmp=dest.with_name(dest.name+".part")
+            shutil.copyfile(img,tmp)
+            if digest(tmp)!=r["sha"]: raise ValueError("Source changed: "+str(img))
+            tmp.replace(dest)
+        labels=coverage_labels(r,target)
+        payload="\n".join(labels)+("\n" if labels else "")
+        if not lab.exists() or lab.read_text()!=payload: atomic_text(lab,payload)
+        expected.update((dest,lab))
+    for split in ("train","val","test"):
+        for kind in ("images","labels"):
+            folder=out/split/kind
+            for p in folder.iterdir():
+                if p.is_file() and p not in expected: p.unlink()
+            if set(folder.iterdir()) != {p for p in expected if p.parent==folder}: raise ValueError("Incomplete export")
+    atomic_text(out/"data.yaml",yaml.safe_dump(dict(path=str(out.resolve()),train="train/images",val="val/images",test="test/images",names={i:("smoke" if i==0 else "fire") for i in target})))
+    atomic_text(marker,json.dumps({"splits":dict(Counter(r["split"] for r in rows)),"classes":target}))
+
+def finish_export(root,cfg,rows,report):
+    out=root/"datasets/processed"/cfg["version"]
+    kept=[r for r in rows if r["status"]=="retained"]
+    for target,folder,key in [([0,1],out,"joint_splits"),([0],out/"smoke","smoke_splits")]:
+        if target==[0] and not cfg.get("export_smoke"): continue
+        subset=[r for r in kept if coverage_labels(r,target) is not None]
+        if dict(Counter(r["split"] for r in subset))!=report[key]: raise ValueError("Checkpoint counts mismatch")
+        if not all(report[key].get(k,0) for k in ("train","val","test")): raise ValueError("Empty split")
+        export_view(folder,subset,target,report)
+    atomic_text(out/"_SUCCESS",json.dumps(report))
+    print(json.dumps(report,indent=2))
+
+
 def run(root, cfg, inventory_only=False):
     manifests=root/"datasets/manifests"; manifests.mkdir(parents=True,exist_ok=True)
+    checkpoint=manifests/(cfg["version"]+"_checkpoint.json")
+    if not inventory_only and (root/"datasets/processed"/cfg["version"]/"_SUCCESS").exists():
+        raise ValueError("Completed version is immutable; choose a new version")
+    if not inventory_only and cfg["resume"] and checkpoint.exists():
+        saved=json.loads(checkpoint.read_text())
+        if saved["config"]!=json.loads(json.dumps(cfg)): raise ValueError("Checkpoint configuration changed")
+        finish_export(root,cfg,saved["rows"],saved["report"])
+        return
     db=sqlite3.connect(manifests/"pipeline_cache.sqlite")
     db.execute("CREATE TABLE IF NOT EXISTS audit (key TEXT PRIMARY KEY, payload TEXT)")
     db.execute("CREATE TABLE IF NOT EXISTS file_cache (key TEXT PRIMARY KEY, sha TEXT)")
@@ -200,39 +259,6 @@ def run(root, cfg, inventory_only=False):
     joint=[r for r in kept if coverage_labels(r,[0,1]) is not None]
     smoke=[r for r in kept if coverage_labels(r,[0]) is not None]
     if not all(any(r["split"]==s for r in joint) for s in ("train","val","test")): raise ValueError("Empty joint split")
-    expected=set()
-    for r in tqdm(joint, desc="Export joint", unit="img"):
-        stem=hashlib.sha256(r["id"].encode()).hexdigest()
-        img=Path(r["image"])
-        dest=out/r["split"]/"images"/(stem+img.suffix.lower())
-        lab=out/r["split"]/"labels"/(stem+".txt")
-        if not dest.exists() or digest(dest)!=r["sha"]: shutil.copyfile(img,dest)
-        lab.write_text("\n".join(r["labels"])+("\n" if r["labels"] else ""))
-        expected.update((dest,lab))
-    for s in ("train","val","test"):
-        for kind in ("images","labels"):
-            for p in (out/s/kind).iterdir():
-                if p.is_file() and p not in expected: p.unlink()
-    (out/"data.yaml").write_text(yaml.safe_dump(dict(path=str(out.resolve()),train="train/images",val="val/images",test="test/images",names={0:"smoke",1:"fire"})))
-    if cfg.get("export_smoke"):
-        smoke_out=out/"smoke"
-        smoke_expected=set()
-        for split in ("train","val","test"):
-            for kind in ("images","labels"): (smoke_out/split/kind).mkdir(parents=True,exist_ok=True)
-        for r in tqdm(smoke,desc="Export smoke",unit="img"):
-            stem=hashlib.sha256(r["id"].encode()).hexdigest()
-            img=Path(r["image"])
-            dest=smoke_out/r["split"]/"images"/(stem+img.suffix.lower())
-            lab=smoke_out/r["split"]/"labels"/(stem+".txt")
-            if not dest.exists() or digest(dest)!=r["sha"]: shutil.copyfile(img,dest)
-            labels=coverage_labels(r,[0])
-            lab.write_text("\n".join(labels)+("\n" if labels else ""))
-            smoke_expected.update((dest,lab))
-        for split in ("train","val","test"):
-            for kind in ("images","labels"):
-                for p in (smoke_out/split/kind).iterdir():
-                    if p.is_file() and p not in smoke_expected: p.unlink()
-        (smoke_out/"data.yaml").write_text(yaml.safe_dump(dict(path=str(smoke_out.resolve()),train="train/images",val="val/images",test="test/images",names={0:"smoke"})))
     split_by_hash={int(r["phash"],16):r["split"] for r in kept}
     residual=Counter(d for a,b,d in edges if a in split_by_hash and b in split_by_hash and split_by_hash[a]!=split_by_hash[b])
     assert not any(d<=cfg["grouping_threshold"] for d in residual)
@@ -240,10 +266,10 @@ def run(root, cfg, inventory_only=False):
     report.update(joint_splits=dict(Counter(r["split"] for r in joint)),smoke_splits=dict(Counter(r["split"] for r in smoke)),sources=sources,by_source=source_summary(rows+rejected),rejection_reasons=dict(Counter(r["reason"] for r in rejected)),classes_by_split={s:class_summary([r for r in kept if r["split"]==s]) for s in ("train","val","test")})
     by_id={r["id"]:r for r in kept}
     report["redundancy_class_conflicts"]=sum({x.split()[0] for x in r["labels"]}!={x.split()[0] for x in by_id[r["representative"]]["labels"]} for r in rows if r.get("representative"))
-    (manifests/(cfg["version"]+"_decisions.json")).write_text(json.dumps(rows+rejected,indent=2))
-    (manifests/(cfg["version"]+"_report.json")).write_text(json.dumps(report,indent=2))
-    marker.write_text(json.dumps(report))
-    print(json.dumps(report,indent=2))
+    atomic_text(checkpoint,json.dumps({"config":cfg,"rows":rows+rejected,"report":report}))
+    atomic_text(manifests/(cfg["version"]+"_decisions.json"),json.dumps(rows+rejected,indent=2))
+    atomic_text(manifests/(cfg["version"]+"_report.json"),json.dumps(report,indent=2))
+    finish_export(root,cfg,rows+rejected,report)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
