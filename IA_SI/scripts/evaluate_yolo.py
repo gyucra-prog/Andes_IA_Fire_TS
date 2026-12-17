@@ -10,7 +10,9 @@ def main():
     p.add_argument("--config",type=Path,required=True)
     p.add_argument("--device",default="0")
     p.add_argument("--split",choices=["val","test"],default="val")
+    p.add_argument("--final-test",action="store_true")
     a=p.parse_args()
+    if a.split=="test" and not a.final_test: p.error("Test is reserved for the locked final evaluation")
     cfg=yaml.safe_load(a.config.read_text())
     data=resolve_dataset(a.root,cfg)
     weights=a.root/"models/yolo"/cfg["name"]/"weights/best.pt"
