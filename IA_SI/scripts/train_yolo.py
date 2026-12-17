@@ -31,7 +31,17 @@ def main():
     cfg=yaml.safe_load(a.config.read_text())
     data=resolve_dataset(root,cfg)
     if not (data.parent/"_LOCAL_VERIFIED").is_file():
-        raise ValueError("Verified local dataset required for this training protocol")
+        marker=data.parent/"_VIEW_SUCCESS"
+        if not marker.is_file(): raise ValueError("Verified dataset view required")
+        view=json.loads(marker.read_text())
+        expected={"train":13907,"val":3061,"test":3125}
+        if view.get("view")!="joint" or view.get("splits")!=expected:
+            raise ValueError("Unexpected joint view marker")
+        for split,count in expected.items():
+            images=[p for p in (data.parent/split/"images").iterdir() if p.suffix.lower() in {".jpg",".jpeg",".png",".bmp",".webp"}]
+            labels=list((data.parent/split/"labels").glob("*.txt"))
+            if len(images)!=count or len(labels)!=count or {p.stem for p in images}!={p.stem for p in labels}:
+                raise ValueError("Incomplete joint split: "+split)
     name=cfg["name"]+("_pilot" if a.smoke_test else "")
     project=root/"models/yolo"
     last=project/name/"weights/last.pt"
