@@ -1,0 +1,63 @@
+{
+  "dataset": "DS01_v2",
+  "classes": [
+    "smoke",
+    "fire"
+  ],
+  "models": [
+    {
+      "id": "AF-YOLO-J01-R1",
+      "architecture": "YOLO11n",
+      "resolution": 640,
+      "config": "configs/yolo_joint_n.yaml",
+      "status": "pilot_completed_full_result_pending",
+      "pilot": "experiments/results/2026-12-16_yolo11n_pilot.json"
+    },
+    {
+      "id": "AF-YOLO-J02-R1",
+      "architecture": "YOLO11s",
+      "resolution": 640,
+      "config": "configs/yolo_joint_s.yaml",
+      "status": "configured_not_evaluated"
+    },
+    {
+      "id": "AF-YOLO-J03-R1",
+      "architecture": "YOLO11m",
+      "resolution": 640,
+      "config": "configs/yolo_joint_m.yaml",
+      "status": "configured_not_evaluated"
+    },
+    {
+      "id": "E-M01",
+      "architecture": "SSDLite MobileNetV3-Large",
+      "resolution": 320,
+      "status": "proposed_not_implemented"
+    },
+    {
+      "id": "E-D01",
+      "architecture": "EfficientDet-D0",
+      "resolution": 512,
+      "status": "proposed_not_implemented"
+    }
+  ],
+  "comparison": {
+    "split_selection": "val",
+    "final_test": "locked until protocol and model selection finalized",
+    "metrics": [
+      "mAP50",
+      "mAP50-95",
+      "per-class precision",
+      "per-class recall",
+      "F1 at declared confidence threshold",
+      "parameters",
+      "GFLOPs with declared input",
+      "peak VRAM",
+      "CPU/GPU latency",
+      "FPS",
+      "false alerts/hour on video",
+      "time to first detection on video"
+    ],
+    "common_evaluator_status": "pending",
+    "unmeasured_values": null
+  }
+}

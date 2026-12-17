@@ -1,0 +1,128 @@
+{
+  "experiment": "AF-YOLO-J01-R1_pilot",
+  "date": "2026-12-16",
+  "source": "User-provided Colab console output; not independently rerun",
+  "status": "completed_pilot",
+  "dataset": {
+    "name": "DS01_v2",
+    "classes": [
+      "smoke",
+      "fire"
+    ],
+    "train_total": 13907,
+    "train_used": 278,
+    "val": 3061,
+    "test_reserved": 3125,
+    "train_backgrounds": 120,
+    "val_backgrounds": 1116,
+    "corrupt_train_val": 0
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "ultralytics": "8.4.244",
+    "gpu": "Tesla T4",
+    "vram_mib": 14913,
+    "cuda": "13.0"
+  },
+  "model": {
+    "weights": "yolo11n.pt",
+    "layers": 181,
+    "parameters": 2590230,
+    "trainable_parameters": 2590214,
+    "gflops": 6.5,
+    "transferred_items": 493,
+    "total_items": 499,
+    "fused_parameters_reported": 2597294
+  },
+  "training": {
+    "epochs": 1,
+    "fraction": 0.02,
+    "imgsz": 640,
+    "batch": 8,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "lrf": 0.01,
+    "weight_decay": 0.0005,
+    "cos_lr": true,
+    "warmup_epochs": 3,
+    "patience": 20,
+    "seed": 42,
+    "deterministic": true,
+    "amp": true,
+    "workers": 2,
+    "save_period": 5,
+    "dropout": 0,
+    "mosaic": 0.5,
+    "close_mosaic": 10,
+    "mosaic_closed_during_pilot": true,
+    "hsv_h": 0.01,
+    "hsv_s": 0.3,
+    "hsv_v": 0.25,
+    "translate": 0.05,
+    "scale": 0.3,
+    "fliplr": 0.5,
+    "flipud": 0,
+    "mixup": 0,
+    "degrees": 0,
+    "cache": false
+  },
+  "epoch": {
+    "gpu_memory_reported": "1.25G",
+    "box_loss": 2.451,
+    "cls_loss": 10.51,
+    "dfl_loss": 2.302,
+    "train_seconds": 14.5,
+    "val_seconds": 37.5,
+    "precision": 0.0114,
+    "recall": 0.0495,
+    "map50": 0.00164,
+    "map50_95": 0.00052
+  },
+  "best_validation": {
+    "split": "val",
+    "all": {
+      "images": 3061,
+      "instances": 5137,
+      "precision": 0.0115,
+      "recall": 0.0497,
+      "map50": 0.00162,
+      "map50_95": 0.000519
+    },
+    "smoke": {
+      "images": 1807,
+      "instances": 2262,
+      "precision": 0.00272,
+      "recall": 0.0782,
+      "map50": 0.000962,
+      "map50_95": 0.000308
+    },
+    "fire": {
+      "images": 1075,
+      "instances": 2875,
+      "precision": 0.0202,
+      "recall": 0.0212,
+      "map50": 0.00229,
+      "map50_95": 0.00073
+    }
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.2,
+    "inference": 3.2,
+    "loss": 0,
+    "postprocess": 3.7
+  },
+  "artifacts": {
+    "best_pt_mb_reported": 5.5,
+    "last_pt_mb_reported": 5.5,
+    "weights_in_git": false
+  },
+  "limitations": [
+    "Pilot only; no scientific performance conclusion",
+    "No test evaluation",
+    "No event-level independence demonstrated",
+    "Slow image access warning",
+    "No end-to-end video latency measured",
+    "Reported fused parameter count differs from training count; preserved as logged"
+  ]
+}
