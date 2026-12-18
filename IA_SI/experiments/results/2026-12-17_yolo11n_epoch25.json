@@ -1,0 +1,39 @@
+{
+  "experiment": "AF-YOLO-J01-R1",
+  "epoch": 25,
+  "time_seconds": 10191.8,
+  "train": {
+    "box_loss": 1.29604,
+    "cls_loss": 1.13746,
+    "dfl_loss": 1.32241
+  },
+  "val": {
+    "precision": 0.65992,
+    "recall": 0.61431,
+    "map50": 0.65437,
+    "map50_95": 0.37941,
+    "box_loss": 1.45413,
+    "cls_loss": 1.23324,
+    "dfl_loss": 1.38191
+  },
+  "lr": [
+    0.000866,
+    0.000866,
+    0.000866
+  ],
+  "recovery": {
+    "checkpoint_epoch_zero_based": 24,
+    "optimizer_present": true,
+    "next_epoch": 26,
+    "checkpoint_mib_reported": 25.34,
+    "restored_in_new_account": true,
+    "resume_execution_confirmed": false
+  },
+  "environment": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "free_disk_gib_before_restore": 235.56
+  },
+  "source": "User-provided console output; intermediate validation, not final test"
+}
