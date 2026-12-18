@@ -1,0 +1,82 @@
+{
+  "experiment": "AF-YOLO-J01-R1",
+  "status": "completed",
+  "epochs": 100,
+  "resumed_from_epoch": 26,
+  "source": "User-provided Colab console log",
+  "dataset": {
+    "train": 13907,
+    "val": 3061,
+    "test_reserved": 3125,
+    "train_backgrounds": 5728,
+    "val_backgrounds": 1116,
+    "corrupt_train_val": 0,
+    "duplicate_label_removed_by_loader": 1
+  },
+  "environment": {
+    "gpu": "Tesla T4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "ultralytics": "8.4.244"
+  },
+  "model": {
+    "parameters": 2590230,
+    "trainable_parameters": 2590214,
+    "gflops": 6.5,
+    "fused_parameters_reported": 2597294,
+    "fused_gflops": 6.4
+  },
+  "epoch100": {
+    "train_box_loss": 1.052,
+    "train_cls_loss": 0.6806,
+    "train_dfl_loss": 1.122,
+    "precision": 0.748,
+    "recall": 0.662,
+    "map50": 0.722,
+    "map50_95": 0.428
+  },
+  "best_validation": {
+    "all": {
+      "images": 3061,
+      "instances": 5137,
+      "precision": 0.746,
+      "recall": 0.661,
+      "map50": 0.721,
+      "map50_95": 0.428
+    },
+    "smoke": {
+      "images": 1807,
+      "instances": 2262,
+      "precision": 0.806,
+      "recall": 0.742,
+      "map50": 0.804,
+      "map50_95": 0.549
+    },
+    "fire": {
+      "images": 1075,
+      "instances": 2875,
+      "precision": 0.686,
+      "recall": 0.581,
+      "map50": 0.638,
+      "map50_95": 0.306
+    }
+  },
+  "speed_ms": {
+    "preprocess": 0.2,
+    "inference": 3.4,
+    "postprocess": 1.4
+  },
+  "resumed_hours": 7.425,
+  "initial_seconds": 10191.8,
+  "gpu_memory_reported": "2.04G",
+  "checkpoint_mb_reported": 5.5,
+  "final_optimizer_stripped": true,
+  "test_evaluated": false,
+  "limitations": [
+    "Rounded console metrics, full CSV not supplied",
+    "No independent event-level split demonstrated",
+    "No measured video FPS",
+    "Validation loss history not supplied",
+    "Final checkpoint not suitable for exact optimizer resume"
+  ]
+}

@@ -22,3 +22,6 @@ SSDLite MobileNetV3-Large (320 px) y EfficientDet-D0 (512 px) son propuestas, no
 
 ## Persistencia
 Dataset temporal en Colab; modelos y experimentos persistentes en Drive mediante enlaces simbólicos configurados por el usuario. No guardar pesos ni datasets en Git. No se ha confirmado el resultado del entrenamiento completo.
+
+## Resultado completo YOLO11n — 2026-12-18
+100 épocas completadas, reanudación desde 26 confirmada. Best.pt en validación: P 0.746, R 0.661, mAP50 0.721, mAP50-95 0.428. Humo mAP50 0.804, fuego 0.638. Inferencia 3.4 ms/imagen; no FPS de video medidos. Test reservado. Optimizador eliminado de checkpoints finales por Ultralytics. Una etiqueta duplicada eliminada por el cargador; cero imágenes corruptas en train/val. Consultar results/2026-12-18_yolo11n_final.json. No ampliar entrenamiento sin protocolo nuevo.

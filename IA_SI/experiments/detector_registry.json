@@ -10,9 +10,9 @@
       "architecture": "YOLO11n",
       "resolution": 640,
       "config": "configs/yolo_joint_n.yaml",
-      "status": "epoch25_checkpoint_restored_resume_pending",
+      "status": "training_completed_validation_only",
       "pilot": "experiments/results/2026-12-16_yolo11n_pilot.json",
-      "latest_result": "experiments/results/2026-12-17_yolo11n_epoch25.json"
+      "latest_result": "experiments/results/2026-12-18_yolo11n_final.json"
     },
     {
       "id": "AF-YOLO-J02-R1",
