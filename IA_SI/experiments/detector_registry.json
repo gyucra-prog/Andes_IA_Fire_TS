@@ -32,7 +32,9 @@
       "id": "E-M01",
       "architecture": "SSDLite MobileNetV3-Large",
       "resolution": 320,
-      "status": "proposed_not_implemented"
+      "status": "implemented_pilot_pending",
+      "run_name": "AF-MOB-J01-R1",
+      "config": "configs/mobilenet_ssdlite.yaml"
     },
     {
       "id": "E-D01",
