@@ -1,0 +1,16 @@
+name: AF-MOB-J01-R2
+dataset: datasets/processed/DS01_v2/data.yaml
+classes: [smoke, fire]
+model:
+  dropout: 0.20
+train:
+  epochs: 100
+  batch: 8
+  seed: 42
+  workers: 2
+  lr: 0.001
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  patience: 20
+  clip: 1.0
+  amp: true

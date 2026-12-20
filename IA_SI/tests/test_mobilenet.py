@@ -16,3 +16,16 @@ def test_model():
     with torch.no_grad(): out=m([torch.zeros(3,320,320)])
     assert len(out)==1 and set(out[0])=={"boxes","labels","scores"}
     assert all(x in (1,2) for x in out[0]["labels"].tolist())
+
+def test_dropout():
+    m=build_model(False,dropout=0.2)
+    d=m.head.classification_head.feature_dropout
+    assert d.p==0.2
+    x=torch.ones(8,64,4,4)
+    m.train()
+    y=d(x)
+    assert (y==0).any() and (y!=0).any()
+    m.eval()
+    assert torch.equal(d(x),x)
+    with torch.no_grad():
+        assert len(m([torch.zeros(3,320,320)]))==1
