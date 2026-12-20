@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader, Subset
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from src.detection.detection_dataset import DetectionDataset,collate
 from src.detection.mobilenet_detector import build_model
-from train_yolo import resolve_dataset
+from dataset_integrity import verify_joint_view
 
 def save(obj,path):
     tmp=path.with_suffix(".part")
@@ -26,9 +26,7 @@ def main():
     a=p.parse_args()
     if a.resume and a.smoke_test: p.error("Cannot resume pilot")
     cfg=yaml.safe_load(a.config.read_text()); t=cfg["train"]
-    root=a.root.resolve(); data=resolve_dataset(root,cfg).parent
-    marker=data/"_VIEW_SUCCESS"
-    if not marker.exists() and not (data/"_LOCAL_VERIFIED").exists(): raise ValueError("Verified view required")
+    root=a.root.resolve(); data=verify_joint_view(root,cfg).parent
     train=DetectionDataset(data,"train",True); val=DetectionDataset(data,"val")
     if (len(train),len(val))!=(13907,3061): raise ValueError("Unexpected split sizes")
     fingerprint=hashlib.sha256((root/"datasets/manifests/DS01_v2_decisions.json").read_bytes()).hexdigest()
@@ -43,6 +41,8 @@ def main():
     epochs=1 if a.smoke_test else t["epochs"]
     run=root/"models/mobilenet"/(cfg["name"]+("_pilot" if a.smoke_test else ""))
     if run.exists() and not a.resume: raise FileExistsError(run)
+    if not (root/"models").is_symlink():
+        raise ValueError("Model checkpoints must persist via Drive symlink at /content/IA_SI/models; run 00_restore_session.ipynb restoration setup.")
     run.mkdir(parents=True,exist_ok=True)
     model=build_model(not a.resume).to(device)
     opt=torch.optim.AdamW(model.parameters(),lr=t["lr"],weight_decay=t["weight_decay"])
