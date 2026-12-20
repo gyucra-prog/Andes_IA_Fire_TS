@@ -1,0 +1,2 @@
+# Detector R3 protocol
+50 maximum additional epochs, dropout 0.30, AdamW, weight decay 0.0005, gradient clipping 1, warmup 2, cosine, patience 10, AMP, seed 42, batch 8. LR 0.0005 for COCO initialization and 0.0001 for task-specific fine-tuning. Preserve previous runs. MobileNet R3 loads R2 best.pt; YOLO n R3 loads R1 best.pt. Fixed joint splits; test locked. Native YOLO fitness and augmentation equivalence require validation. EfficientDet remains unimplemented. Different prior training budgets prevent controlled architecture or dropout attribution.

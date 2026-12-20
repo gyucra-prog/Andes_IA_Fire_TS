@@ -45,8 +45,14 @@ def main():
         raise ValueError("Model checkpoints must persist via Drive symlink at /content/IA_SI/models; run 00_restore_session.ipynb restoration setup.")
     run.mkdir(parents=True,exist_ok=True)
     dropout=float(cfg.get("model",{}).get("dropout",0.0))
-    model=build_model(not a.resume,dropout=dropout).to(device)
+    model=build_model(not a.resume and not cfg.get('initialize_from'),dropout=dropout).to(device)
     print(f"Classification Dropout2d: p={dropout}; training only",flush=True)
+    if not a.resume and cfg.get("initialize_from"):
+        source=root/cfg["initialize_from"]
+        ck=torch.load(source,map_location="cpu",weights_only=False)
+        model.load_state_dict(ck["model"],strict=True)
+        del ck
+        print(f"Transferred weights from {source}",flush=True)
     opt=torch.optim.AdamW(model.parameters(),lr=t["lr"],weight_decay=t["weight_decay"])
     warm=min(t["warmup_epochs"],epochs)
     import math

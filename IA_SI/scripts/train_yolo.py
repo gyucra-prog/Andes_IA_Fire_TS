@@ -26,9 +26,15 @@ def main():
     name=cfg["name"]+("_pilot" if a.smoke_test else "")
     project=root/"models/yolo"
     last=project/name/"weights/last.pt"
+    dropout=cfg.get("model",{}).get("dropout",0)
+    extra={}
+    if dropout:
+        from yolo_dropout import dropout_trainer
+        extra["trainer"]=dropout_trainer(float(dropout))
+        if not (root/"models").is_symlink(): raise ValueError("Restore persistent models symlink first")
     if a.resume:
         if not last.is_file(): raise FileNotFoundError(last)
-        YOLO(str(last)).train(resume=True,device=a.device)
+        YOLO(str(last)).train(resume=True,device=a.device,**extra)
         return
     if (project/name).exists(): raise FileExistsError("Run exists; resume or choose a new name")
     args=dict(cfg["train"])
@@ -37,6 +43,10 @@ def main():
     audit.parent.mkdir(parents=True,exist_ok=True)
     import ultralytics
     audit.write_text(json.dumps({"config":cfg,"python":sys.version,"platform":platform.platform(),"torch":torch.__version__,"ultralytics":ultralytics.__version__,"device":a.device,"gpu":torch.cuda.get_device_name(0) if a.device!="cpu" else None,"decisions_sha256":hashlib.sha256((root/"datasets/manifests/DS01_v2_decisions.json").read_bytes()).hexdigest()},indent=2))
-    YOLO(cfg["weights"]).train(data=str(data),project=str(project),name=name,device=a.device,exist_ok=False,**args)
+    weights=cfg["weights"]
+    if cfg.get("weights_relative_to_root"):
+        weights=str(root/weights)
+        if not Path(weights).is_file(): raise FileNotFoundError(weights)
+    YOLO(weights).train(data=str(data),project=str(project),name=name,device=a.device,exist_ok=False,**extra,**args)
 
 if __name__=="__main__": main()
