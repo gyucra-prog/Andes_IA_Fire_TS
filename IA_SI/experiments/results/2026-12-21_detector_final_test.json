@@ -1,0 +1,530 @@
+{
+  "date": "2026-12-21",
+  "source": "User-reported Colab consolidated tables; rounded AP and latency; operating metrics derived from counts",
+  "dataset": "DS01_v2 joint",
+  "splits": {
+    "train": 13907,
+    "val": 3061,
+    "test": 3125
+  },
+  "protocol": {
+    "matching_iou": 0.5,
+    "nms_iou": 0.45,
+    "ap_confidence_floor": 0.001,
+    "max_det": 100,
+    "thresholds_selected_on": "val",
+    "gpu": "Tesla T4"
+  },
+  "models": [
+    {
+      "name": "YOLO11n_R1",
+      "checkpoint": "yolo/AF-YOLO-J01-R1/weights/best.pt",
+      "validation": {
+        "map50": 0.7204,
+        "map75": 0.386,
+        "map50_95": 0.4107,
+        "ap_smoke": 0.5262,
+        "ap_fire": 0.2952,
+        "ap_small": 0.1351,
+        "ap_medium": 0.2511,
+        "ap_large": 0.5032,
+        "fps_serial": 37.5085,
+        "latency_mean_ms": 26.6606,
+        "latency_p50_ms": 19.8318,
+        "latency_p95_ms": 58.9495,
+        "cuda_allocated_mib": 76.7759,
+        "parameters": 2605126,
+        "checkpoint_mib": 5.2346
+      },
+      "test": {
+        "map50": 0.722,
+        "map75": 0.38,
+        "map50_95": 0.4053,
+        "ap_smoke": 0.5162,
+        "ap_fire": 0.2943,
+        "ap_small": 0.122,
+        "ap_medium": 0.2572,
+        "ap_large": 0.4773
+      },
+      "test_operating": [
+        {
+          "profile": "F1",
+          "class": "smoke",
+          "confidence": 0.35,
+          "tp": 1744,
+          "fp": 327,
+          "fn": 640,
+          "precision": 0.8421052631578947,
+          "recall": 0.7315436241610739,
+          "f1": 0.7829405162738496,
+          "f2": 0.7512707848711984,
+          "negative_image_fp_rate": 0.0439
+        },
+        {
+          "profile": "F1",
+          "class": "fire",
+          "confidence": 0.3,
+          "tp": 1638,
+          "fp": 758,
+          "fn": 1157,
+          "precision": 0.6836393989983306,
+          "recall": 0.586046511627907,
+          "f1": 0.6310922750915046,
+          "f2": 0.6032704773129052,
+          "negative_image_fp_rate": 0.0333
+        },
+        {
+          "profile": "F2",
+          "class": "smoke",
+          "confidence": 0.15,
+          "tp": 1901,
+          "fp": 713,
+          "fn": 483,
+          "precision": 0.7272379495026778,
+          "recall": 0.7973993288590604,
+          "f1": 0.7607042817126851,
+          "f2": 0.7823045267489712,
+          "negative_image_fp_rate": 0.0894
+        },
+        {
+          "profile": "F2",
+          "class": "fire",
+          "confidence": 0.1,
+          "tp": 2052,
+          "fp": 2150,
+          "fn": 743,
+          "precision": 0.4883388862446454,
+          "recall": 0.7341681574239713,
+          "f1": 0.5865370873231385,
+          "f2": 0.667013392276687,
+          "negative_image_fp_rate": 0.078
+        }
+      ],
+      "joint_negative_alerts": [
+        {
+          "profile": "F1",
+          "negative_images": 1141,
+          "count": 35,
+          "rate": 0.03067484662576687
+        },
+        {
+          "profile": "F2",
+          "negative_images": 1141,
+          "count": 76,
+          "rate": 0.06660823838737949
+        }
+      ]
+    },
+    {
+      "name": "YOLO11n_R3",
+      "checkpoint": "yolo/AF-YOLO-J01-R3/weights/best.pt",
+      "validation": {
+        "map50": 0.7184,
+        "map75": 0.3808,
+        "map50_95": 0.4069,
+        "ap_smoke": 0.5212,
+        "ap_fire": 0.2926,
+        "ap_small": 0.1348,
+        "ap_medium": 0.2508,
+        "ap_large": 0.4963,
+        "fps_serial": 37.9625,
+        "latency_mean_ms": 26.3418,
+        "latency_p50_ms": 19.2843,
+        "latency_p95_ms": 58.5081,
+        "cuda_allocated_mib": 76.7754,
+        "parameters": 2605126,
+        "checkpoint_mib": 5.2266
+      },
+      "test": {
+        "map50": 0.7188,
+        "map75": 0.3736,
+        "map50_95": 0.4008,
+        "ap_smoke": 0.51,
+        "ap_fire": 0.2915,
+        "ap_small": 0.1284,
+        "ap_medium": 0.2525,
+        "ap_large": 0.4742
+      },
+      "test_operating": [
+        {
+          "profile": "F1",
+          "class": "smoke",
+          "confidence": 0.25,
+          "tp": 1777,
+          "fp": 391,
+          "fn": 607,
+          "precision": 0.8196494464944649,
+          "recall": 0.7453859060402684,
+          "f1": 0.7807557117750439,
+          "f2": 0.7591421736158578,
+          "negative_image_fp_rate": 0.0478
+        },
+        {
+          "profile": "F1",
+          "class": "fire",
+          "confidence": 0.25,
+          "tp": 1728,
+          "fp": 939,
+          "fn": 1067,
+          "precision": 0.6479190101237345,
+          "recall": 0.6182468694096601,
+          "f1": 0.6327352618088612,
+          "f2": 0.6239618689968947,
+          "negative_image_fp_rate": 0.0353
+        },
+        {
+          "profile": "F2",
+          "class": "smoke",
+          "confidence": 0.1,
+          "tp": 1917,
+          "fp": 806,
+          "fn": 467,
+          "precision": 0.7040029379360999,
+          "recall": 0.8041107382550335,
+          "f1": 0.750734286273742,
+          "f2": 0.7818745411534382,
+          "negative_image_fp_rate": 0.0871
+        },
+        {
+          "profile": "F2",
+          "class": "fire",
+          "confidence": 0.1,
+          "tp": 2036,
+          "fp": 2052,
+          "fn": 759,
+          "precision": 0.4980430528375734,
+          "recall": 0.728443649373882,
+          "f1": 0.5916024989103589,
+          "f2": 0.6667539952842546,
+          "negative_image_fp_rate": 0.0662
+        }
+      ],
+      "joint_negative_alerts": [
+        {
+          "profile": "F1",
+          "negative_images": 1141,
+          "count": 31,
+          "rate": 0.02716914986853637
+        },
+        {
+          "profile": "F2",
+          "negative_images": 1141,
+          "count": 66,
+          "rate": 0.057843996494303246
+        }
+      ]
+    },
+    {
+      "name": "YOLO11s_R3",
+      "checkpoint": "yolo/AF-YOLO-J02-R3/weights/best.pt",
+      "validation": {
+        "map50": 0.7223,
+        "map75": 0.3847,
+        "map50_95": 0.4086,
+        "ap_smoke": 0.5216,
+        "ap_fire": 0.2955,
+        "ap_small": 0.1361,
+        "ap_medium": 0.2523,
+        "ap_large": 0.4989,
+        "fps_serial": 35.4964,
+        "latency_mean_ms": 28.1719,
+        "latency_p50_ms": 21.3999,
+        "latency_p95_ms": 61.284,
+        "cuda_allocated_mib": 147.1411,
+        "parameters": 9428566,
+        "checkpoint_mib": 18.2685
+      },
+      "test": {
+        "map50": 0.7346,
+        "map75": 0.3834,
+        "map50_95": 0.4126,
+        "ap_smoke": 0.521,
+        "ap_fire": 0.3041,
+        "ap_small": 0.1213,
+        "ap_medium": 0.2473,
+        "ap_large": 0.4905
+      },
+      "test_operating": [
+        {
+          "profile": "F1",
+          "class": "smoke",
+          "confidence": 0.35,
+          "tp": 1732,
+          "fp": 319,
+          "fn": 652,
+          "precision": 0.8444661140906875,
+          "recall": 0.7265100671140939,
+          "f1": 0.7810597519729425,
+          "f2": 0.7473893156123241,
+          "negative_image_fp_rate": 0.0376
+        },
+        {
+          "profile": "F1",
+          "class": "fire",
+          "confidence": 0.25,
+          "tp": 1768,
+          "fp": 876,
+          "fn": 1027,
+          "precision": 0.6686838124054463,
+          "recall": 0.6325581395348837,
+          "f1": 0.6501195072623644,
+          "f2": 0.6394675925925926,
+          "negative_image_fp_rate": 0.0309
+        },
+        {
+          "profile": "F2",
+          "class": "smoke",
+          "confidence": 0.1,
+          "tp": 1963,
+          "fp": 910,
+          "fn": 421,
+          "precision": 0.6832579185520362,
+          "recall": 0.8234060402684564,
+          "f1": 0.7468137721133726,
+          "f2": 0.7909581755177694,
+          "negative_image_fp_rate": 0.0941
+        },
+        {
+          "profile": "F2",
+          "class": "fire",
+          "confidence": 0.1,
+          "tp": 2085,
+          "fp": 1965,
+          "fn": 710,
+          "precision": 0.5148148148148148,
+          "recall": 0.7459749552772809,
+          "f1": 0.6092037983929875,
+          "f2": 0.6845042678923178,
+          "negative_image_fp_rate": 0.0608
+        }
+      ],
+      "joint_negative_alerts": [
+        {
+          "profile": "F1",
+          "negative_images": 1141,
+          "count": 21,
+          "rate": 0.018404907975460124
+        },
+        {
+          "profile": "F2",
+          "negative_images": 1141,
+          "count": 70,
+          "rate": 0.06134969325153374
+        }
+      ]
+    },
+    {
+      "name": "YOLO11m_R3",
+      "checkpoint": "yolo/AF-YOLO-J03-R3/weights/best.pt",
+      "validation": {
+        "map50": 0.724,
+        "map75": 0.3905,
+        "map50_95": 0.4106,
+        "ap_smoke": 0.5182,
+        "ap_fire": 0.3031,
+        "ap_small": 0.1577,
+        "ap_medium": 0.2523,
+        "ap_large": 0.4986,
+        "fps_serial": 31.9745,
+        "latency_mean_ms": 31.2749,
+        "latency_p50_ms": 24.9053,
+        "latency_p95_ms": 66.3414,
+        "cuda_allocated_mib": 267.2578,
+        "parameters": 20054550,
+        "checkpoint_mib": 191.9375
+      },
+      "test": {
+        "map50": 0.7285,
+        "map75": 0.3867,
+        "map50_95": 0.4115,
+        "ap_smoke": 0.5188,
+        "ap_fire": 0.3041,
+        "ap_small": 0.1455,
+        "ap_medium": 0.2501,
+        "ap_large": 0.4847
+      },
+      "test_operating": [
+        {
+          "profile": "F1",
+          "class": "smoke",
+          "confidence": 0.35,
+          "tp": 1724,
+          "fp": 352,
+          "fn": 660,
+          "precision": 0.8304431599229287,
+          "recall": 0.7231543624161074,
+          "f1": 0.7730941704035874,
+          "f2": 0.7423355149844988,
+          "negative_image_fp_rate": 0.0471
+        },
+        {
+          "profile": "F1",
+          "class": "fire",
+          "confidence": 0.25,
+          "tp": 1776,
+          "fp": 944,
+          "fn": 1019,
+          "precision": 0.6529411764705882,
+          "recall": 0.6354203935599284,
+          "f1": 0.6440616500453309,
+          "f2": 0.6388489208633094,
+          "negative_image_fp_rate": 0.0338
+        },
+        {
+          "profile": "F2",
+          "class": "smoke",
+          "confidence": 0.1,
+          "tp": 1971,
+          "fp": 1077,
+          "fn": 413,
+          "precision": 0.6466535433070866,
+          "recall": 0.826761744966443,
+          "f1": 0.725699558173785,
+          "f2": 0.7831373172282263,
+          "negative_image_fp_rate": 0.1192
+        },
+        {
+          "profile": "F2",
+          "class": "fire",
+          "confidence": 0.1,
+          "tp": 2091,
+          "fp": 2061,
+          "fn": 704,
+          "precision": 0.5036127167630058,
+          "recall": 0.7481216457960644,
+          "f1": 0.6019864689794155,
+          "f2": 0.681907122358466,
+          "negative_image_fp_rate": 0.0633
+        }
+      ],
+      "joint_negative_alerts": [
+        {
+          "profile": "F1",
+          "negative_images": 1141,
+          "count": 32,
+          "rate": 0.028045574057843997
+        },
+        {
+          "profile": "F2",
+          "negative_images": 1141,
+          "count": 92,
+          "rate": 0.08063102541630149
+        }
+      ]
+    },
+    {
+      "name": "MobileNet_R3",
+      "checkpoint": "mobilenet/AF-MOB-J01-R3/best.pt",
+      "validation": {
+        "map50": 0.4944,
+        "map75": 0.2591,
+        "map50_95": 0.2662,
+        "ap_smoke": 0.4226,
+        "ap_fire": 0.1098,
+        "ap_small": 0.0071,
+        "ap_medium": 0.0803,
+        "ap_large": 0.3832,
+        "fps_serial": 53.6771,
+        "latency_mean_ms": 18.6299,
+        "latency_p50_ms": 16.96,
+        "latency_p95_ms": 27.8077,
+        "cuda_allocated_mib": 325.4585,
+        "parameters": 2220380,
+        "checkpoint_mib": 25.8687
+      },
+      "test": {
+        "map50": 0.4989,
+        "map75": 0.252,
+        "map50_95": 0.2662,
+        "ap_smoke": 0.4158,
+        "ap_fire": 0.1165,
+        "ap_small": 0.0089,
+        "ap_medium": 0.0722,
+        "ap_large": 0.3804
+      },
+      "test_operating": [
+        {
+          "profile": "F1",
+          "class": "smoke",
+          "confidence": 0.7,
+          "tp": 1592,
+          "fp": 504,
+          "fn": 792,
+          "precision": 0.7595419847328244,
+          "recall": 0.6677852348993288,
+          "f1": 0.7107142857142857,
+          "f2": 0.6843191196698762,
+          "negative_image_fp_rate": 0.2259
+        },
+        {
+          "profile": "F1",
+          "class": "fire",
+          "confidence": 0.3,
+          "tp": 1032,
+          "fp": 1809,
+          "fn": 1763,
+          "precision": 0.3632523759239704,
+          "recall": 0.36923076923076925,
+          "f1": 0.36621717530163234,
+          "f2": 0.36801939947222023,
+          "negative_image_fp_rate": 0.1226
+        },
+        {
+          "profile": "F2",
+          "class": "smoke",
+          "confidence": 0.4,
+          "tp": 1745,
+          "fp": 1105,
+          "fn": 639,
+          "precision": 0.612280701754386,
+          "recall": 0.7319630872483222,
+          "f1": 0.6667940389759266,
+          "f2": 0.7044243500726627,
+          "negative_image_fp_rate": 0.4565
+        },
+        {
+          "profile": "F2",
+          "class": "fire",
+          "confidence": 0.2,
+          "tp": 1247,
+          "fp": 3476,
+          "fn": 1548,
+          "precision": 0.26402710141858987,
+          "recall": 0.4461538461538462,
+          "f1": 0.3317371641393988,
+          "f2": 0.3920643903665975,
+          "negative_image_fp_rate": 0.1883
+        }
+      ],
+      "joint_negative_alerts": [
+        {
+          "profile": "F1",
+          "negative_images": 1141,
+          "count": 385,
+          "rate": 0.3374233128834356
+        },
+        {
+          "profile": "F2",
+          "negative_images": 1141,
+          "count": 677,
+          "rate": 0.5933391761612621
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "primary": "YOLO11s_R3",
+    "lightweight": "YOLO11n_R1",
+    "small_objects": "YOLO11m_R3",
+    "status": "post-test exploratory selection; independent video confirmation required"
+  },
+  "limitations": [
+    "Event independence not established; residual perceptual similarity",
+    "Image alerts not video alerts per hour",
+    "Native input sizes YOLO 640 SSDlite 320",
+    "Dropout effect confounded by training changes",
+    "YOLO11m voluntarily stopped",
+    "Latency from validation only; checkpoint sizes include differing optimizer state",
+    "No statistical significance established"
+  ]
+}
