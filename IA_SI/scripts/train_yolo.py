@@ -28,7 +28,7 @@ def main():
     last=project/name/"weights/last.pt"
     dropout=cfg.get("model",{}).get("dropout",0)
     extra={}
-    if dropout:
+    if dropout or cfg.get("model",{}).get("gradient_clip",False):
         from yolo_dropout import dropout_trainer
         extra["trainer"]=dropout_trainer(float(dropout))
         if not (root/"models").is_symlink(): raise ValueError("Restore persistent models symlink first")
