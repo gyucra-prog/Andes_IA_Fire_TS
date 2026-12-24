@@ -1,0 +1,37 @@
+name: AF-YOLO-J02-R4-D30
+dataset: datasets/processed/DS01_v2/data.yaml
+classes: [smoke, fire]
+weights: models/yolo/AF-YOLO-J02-R3/weights/best.pt
+weights_relative_to_root: true
+model:
+  dropout: 0.30
+  gradient_clip: true
+train:
+  epochs: 50
+  imgsz: 640
+  batch: 8
+  patience: 10
+  seed: 42
+  deterministic: true
+  optimizer: AdamW
+  lr0: 0.0001
+  lrf: 0.01
+  weight_decay: 0.0005
+  cos_lr: true
+  warmup_epochs: 2.0
+  amp: true
+  save_period: 5
+  workers: 2
+  plots: false
+  cache: false
+  hsv_h: 0.01
+  hsv_s: 0.3
+  hsv_v: 0.25
+  degrees: 0.0
+  translate: 0.05
+  scale: 0.3
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 0.5
+  close_mosaic: 10
+  mixup: 0.0
