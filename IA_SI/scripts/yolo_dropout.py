@@ -3,7 +3,7 @@ import torch
 from ultralytics.models.yolo.detect import DetectionTrainer
 
 def add_classification_dropout(model, p):
-    if not 0 < p < 1:
+    if not 0 <= p < 1:
         raise ValueError("Invalid dropout probability")
     head = model.model[-1]
     if not hasattr(head, "cv3") or getattr(head, "end2end", False):
