@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-24",
+  "source": "User-provided rounded common_validation tables",
+  "dataset": "DS01_v2 Joint",
+  "split": "val",
+  "images": 3061,
+  "negative_images": 1116,
+  "protocol": {
+    "imgsz": 640,
+    "conf": 0.001,
+    "iou_nms": 0.45,
+    "max_det": 100,
+    "matching_iou": 0.5,
+    "threshold_grid": "0.05 to 0.95 step 0.05"
+  },
+  "results": [
+    {
+      "dropout_percent": 0,
+      "map": 0.4095,
+      "map50": 0.7215,
+      "map75": 0.3817,
+      "map_small": 0.1352,
+      "map_medium": 0.2478,
+      "map_large": 0.4944,
+      "ap_smoke": 0.5229,
+      "ap_fire": 0.2961,
+      "fps": 66.4863,
+      "latency_mean_ms": 15.0407,
+      "latency_p50_ms": 14.2243,
+      "latency_p95_ms": 21.3389,
+      "vram_mib": 110.4155,
+      "macro_f1": 0.7032,
+      "macro_f2": 0.7236,
+      "negative_alerts_f1": 34,
+      "negative_alerts_f2": 80,
+      "model": "AF-YOLO-J02-R4-D00",
+      "operating": [
+        {
+          "profile": "f1",
+          "class_name": "smoke",
+          "threshold": 0.3,
+          "tp": 1664,
+          "fp": 394,
+          "fn": 598
+        },
+        {
+          "profile": "f1",
+          "class_name": "fire",
+          "threshold": 0.25,
+          "tp": 1787,
+          "fp": 957,
+          "fn": 1088
+        },
+        {
+          "profile": "f2",
+          "class_name": "smoke",
+          "threshold": 0.15,
+          "tp": 1784,
+          "fp": 745,
+          "fn": 478
+        },
+        {
+          "profile": "f2",
+          "class_name": "fire",
+          "threshold": 0.1,
+          "tp": 2139,
+          "fp": 2164,
+          "fn": 736
+        }
+      ]
+    },
+    {
+      "dropout_percent": 15,
+      "map": 0.407,
+      "map50": 0.7186,
+      "map75": 0.3893,
+      "map_small": 0.1509,
+      "map_medium": 0.253,
+      "map_large": 0.493,
+      "ap_smoke": 0.5232,
+      "ap_fire": 0.2908,
+      "fps": 66.6508,
+      "latency_mean_ms": 15.0036,
+      "latency_p50_ms": 14.2091,
+      "latency_p95_ms": 20.9949,
+      "vram_mib": 146.5459,
+      "macro_f1": 0.7075,
+      "macro_f2": 0.7243,
+      "negative_alerts_f1": 20,
+      "negative_alerts_f2": 77,
+      "model": "AF-YOLO-J02-R4-D15",
+      "operating": [
+        {
+          "profile": "f1",
+          "class_name": "smoke",
+          "threshold": 0.35,
+          "tp": 1632,
+          "fp": 328,
+          "fn": 630
+        },
+        {
+          "profile": "f1",
+          "class_name": "fire",
+          "threshold": 0.3,
+          "tp": 1753,
+          "fp": 834,
+          "fn": 1122
+        },
+        {
+          "profile": "f2",
+          "class_name": "smoke",
+          "threshold": 0.1,
+          "tp": 1831,
+          "fp": 914,
+          "fn": 431
+        },
+        {
+          "profile": "f2",
+          "class_name": "fire",
+          "threshold": 0.1,
+          "tp": 2133,
+          "fp": 2233,
+          "fn": 742
+        }
+      ]
+    },
+    {
+      "dropout_percent": 30,
+      "map": 0.4101,
+      "map50": 0.722,
+      "map75": 0.3865,
+      "map_small": 0.1392,
+      "map_medium": 0.2521,
+      "map_large": 0.4948,
+      "ap_smoke": 0.5262,
+      "ap_fire": 0.294,
+      "fps": 66.6756,
+      "latency_mean_ms": 14.998,
+      "latency_p50_ms": 14.0425,
+      "latency_p95_ms": 21.3837,
+      "vram_mib": 146.5459,
+      "macro_f1": 0.7072,
+      "macro_f2": 0.7243,
+      "negative_alerts_f1": 41,
+      "negative_alerts_f2": 93,
+      "model": "AF-YOLO-J02-R4-D30",
+      "operating": [
+        {
+          "profile": "f1",
+          "class_name": "smoke",
+          "threshold": 0.3,
+          "tp": 1653,
+          "fp": 362,
+          "fn": 609
+        },
+        {
+          "profile": "f1",
+          "class_name": "fire",
+          "threshold": 0.25,
+          "tp": 1797,
+          "fp": 931,
+          "fn": 1078
+        },
+        {
+          "profile": "f2",
+          "class_name": "smoke",
+          "threshold": 0.1,
+          "tp": 1824,
+          "fp": 924,
+          "fn": 438
+        },
+        {
+          "profile": "f2",
+          "class_name": "fire",
+          "threshold": 0.1,
+          "tp": 2110,
+          "fp": 2008,
+          "fn": 765
+        }
+      ]
+    }
+  ],
+  "provisional_candidate": "AF-YOLO-J02-R4-D15",
+  "limitations": [
+    "Validation selection only; no independent R4 test",
+    "Single seed",
+    "R3 evaluator differs; latency not directly comparable",
+    "No temporal or propagation validation",
+    "Raw JSON and checkpoint hashes not available in this chat"
+  ]
+}
